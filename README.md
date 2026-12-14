@@ -2,6 +2,8 @@
 
 **The honest report on any Solana wallet, for any period.**
 
+**[Live app](https://receipts-jet-zeta.vercel.app/)** · **[Video demo (YouTube)](https://youtu.be/ES7IX2ZF7Pg)** · **[Source](https://github.com/Akanimoh12/receipts)**
+
 Connect a wallet, or paste any address, and Receipts prints what actually happened:
 - **Bottom line:** realised profit, and whether trading beat simply holding the SOL you spent.
 - **Your calls:** your best call, what you left on the table by selling early, and the buys you made near the top.
@@ -15,41 +17,100 @@ The yearly "Wrapped" is the launch moment. After that, people come back for:
 
 Built for the CoinGecko Analytics track of the Solana hackathon (Superteam Earn). The whole project was built from 1 Dec 2026.
 
-## Screenshots
+## Try it in 30 seconds
 
-<!-- Add 2–4 screenshots or GIFs here, e.g. docs/connect.png, docs/bottom-line.png, docs/graveyard.png, docs/receipt.png -->
+No install needed:
+
+1. Open **https://receipts-jet-zeta.vercel.app/**.
+2. Paste any active Solana trading wallet address, or connect your own wallet.
+3. Pick a period: **Wrapped** (this year), **This month**, **Last 7 days**, **Lifetime** (last 2 years) or **Custom**.
+4. Scroll through the report, then share the receipt.
+
+If a short period shows no trades, try **Lifetime** or another wallet.
 
 ## Run it locally
 
-You need Node 18.18+ and three keys:
-- a CoinGecko API key: the free Demo key works, and so does the hackathon Analyst key
-- a [Helius](https://helius.dev) API key (the free tier is fine)
-- any random secret
+### What you need
+
+- **Node.js 18.18 or newer** (Node 20 recommended) and npm
+- **Git**
+- Three keys, all free:
+
+| Key | Where to get it |
+|---|---|
+| CoinGecko API key | Sign up and create a free **Demo** key at [coingecko.com/en/developers/dashboard](https://www.coingecko.com/en/developers/dashboard). A paid or hackathon **Analyst** key also works. |
+| Helius API key | Sign up at [helius.dev](https://helius.dev). The free tier is enough. |
+| `RECEIPTS_SECRET` | Any long random string. Make one with `openssl rand -hex 32`. |
+
+### Steps
 
 ```bash
-git clone <your-repo-url> receipts && cd receipts
+# 1. Get the code
+git clone https://github.com/Akanimoh12/receipts.git
+cd receipts
+
+# 2. Install dependencies
 npm install
-cp .env.example .env.local    # then fill in the values
-npm run dev                   # http://localhost:3000
+
+# 3. Create your local env file
+cp .env.example .env.local
 ```
 
-| Variable | What it is |
+4. Open `.env.local` and fill in `COINGECKO_API_KEY`, `HELIUS_API_KEY` and `RECEIPTS_SECRET`. The other values already work for local use.
+
+```bash
+# 5. Start the app
+npm run dev
+```
+
+6. Open **http://localhost:3000**, paste a wallet address and pick a period.
+
+`.env.local` is git-ignored, so your keys stay on your machine. If you change it while the dev server is running, restart `npm run dev`.
+
+To run the production build instead:
+
+```bash
+npm run build
+npm start        # http://localhost:3000
+```
+
+### Environment variables
+
+| Variable | Required | What it is |
+|---|---|---|
+| `COINGECKO_API_KEY` | Yes | CoinGecko Demo (free), Analyst or Pro key. Server-only. |
+| `COINGECKO_API_BASE` | No | `https://api.coingecko.com/api/v3` for a Demo key (the default), `https://pro-api.coingecko.com/api/v3` for a paid or Analyst key. The right header is picked automatically. |
+| `HELIUS_API_KEY` | Yes | Used to read parsed swap history. Server-only. |
+| `RECEIPTS_SECRET` | Yes | Random string that signs "verified owner" tokens and share images. |
+| `NEXT_PUBLIC_SOLANA_RPC` | No | RPC for the browser wallet and Blink transactions. Defaults to `https://api.mainnet-beta.solana.com`. |
+| `NEXT_PUBLIC_APP_URL` | No locally, yes when deployed | Your app's URL, with no trailing slash. Used in share links. Defaults to `http://localhost:3000`. |
+
+Never prefix the server-only keys with `NEXT_PUBLIC_`: that would send them to the browser.
+
+### Troubleshooting
+
+| You see | Fix |
 |---|---|
-| `COINGECKO_API_KEY` | CoinGecko Demo (free), Analyst or Pro key. Server-only. |
-| `COINGECKO_API_BASE` | `https://api.coingecko.com/api/v3` for a Demo key, `https://pro-api.coingecko.com/api/v3` for a paid or Analyst key. The right header is picked automatically. |
-| `HELIUS_API_KEY` | Used to read parsed swap history. Server-only. |
-| `RECEIPTS_SECRET` | Random string that signs "verified owner" tokens and share images (`openssl rand -hex 32`). |
-| `NEXT_PUBLIC_SOLANA_RPC` | RPC for the browser wallet and Blink transactions. |
-| `NEXT_PUBLIC_APP_URL` | Your deployed URL, with no trailing slash. |
+| `COINGECKO_API_KEY is not set`, `HELIUS_API_KEY is not set` or `RECEIPTS_SECRET is not set` | The value is missing from `.env.local`. Add it and restart the dev server. |
+| `CoinGecko 401` or `CoinGecko 400` | The key and the base URL don't match. A Demo key needs `https://api.coingecko.com/api/v3`. An Analyst or Pro key needs `https://pro-api.coingecko.com/api/v3`. |
+| `CoinGecko 429` | You hit the rate limit. Wait a minute and retry. Results are cached, so repeat views don't make new calls. |
+| `Helius 401` | Check `HELIUS_API_KEY`. |
+| The report is empty | The wallet made no swaps in that period. Try **Lifetime** or another wallet. |
 
-To try it, paste any active Solana trading wallet on the home page and pick **Last 7 days** or **This month**.
+## Deploy your own copy to Vercel
 
-## Deploy to Vercel
-
-1. Push this repo to GitHub.
-2. In Vercel, go to **Add New → Project → Import** and select the repo. The framework is detected as Next.js.
-3. Add the environment variables above. Set `NEXT_PUBLIC_APP_URL` to the Vercel URL.
+1. Fork this repo on GitHub.
+2. In Vercel, go to **Add New → Project → Import** and select your fork. The framework is detected as Next.js.
+3. Add the environment variables from the table above. Set `NEXT_PUBLIC_APP_URL` to your Vercel URL, for example `https://your-app.vercel.app`.
 4. Deploy. The report route asks for up to 60 seconds (`maxDuration`) for big wallets.
+
+### Testing the Blink
+
+Blinks need a public URL, so test them on a deployed copy, not on localhost:
+- Paste a receipt link (`https://<your-app>/r/<wallet-address>`) into [dial.to](https://dial.to), or
+- post it on X and view it with a Blink-enabled wallet extension such as Phantom or Backpack.
+
+You should see two buttons: **Stamp this receipt onchain** and **Tip 0.01 SOL**. Both send real mainnet transactions.
 
 ## How CoinGecko API is used
 
@@ -62,7 +123,7 @@ CoinGecko data drives every number on the receipt. All calls are in [`lib/coinge
 | `/onchain/networks/solana/tokens/multi/{addresses}?include=top_pools` | Price, top pool, liquidity and 24h change for every token traded. Drives **dead tokens**, **money stuck** and **rug radar**. |
 | `/onchain/networks/solana/pools/{pool}/ohlcv/day` | Daily candles for the best call and the 5 biggest buys. Drives **left on the table**, **bought near the top** and **bought after it doubled**. |
 
-Responses are cached: Next's fetch cache (5 minutes to 1 hour) plus a 10-minute in-memory cache of finished reports. That keeps viral sharing inside the rate limit. CoinGecko is credited on every screen and on the share image.
+Responses are cached: Next's fetch cache (1 minute to 1 hour, depending on the endpoint) plus a 10-minute in-memory cache of finished reports. That keeps viral sharing inside the rate limit. CoinGecko is credited on every screen and on the share image.
 
 ## How Solana is used
 
@@ -83,8 +144,12 @@ Responses are cached: Next's fetch cache (5 minutes to 1 hour) plus a 10-minute 
 
 Limitations:
 - Token-to-token swaps are counted but not priced.
-- Lifetime reports cover the last 2 years.
+- Lifetime and custom reports cover at most the last 2 years.
 - Very active wallets are capped at about 2,500 recent swaps per report.
+
+## Tech stack
+
+Next.js 14 (App Router), React 18, TypeScript, Solana Wallet Adapter, `@solana/web3.js`, `@solana/actions`, CoinGecko API, Helius API.
 
 ## Project layout
 
@@ -98,8 +163,10 @@ app/
   api/og/route.tsx                  Share image (signed numbers only)
   api/actions/receipt/[address]/    Solana Action behind the Blink
   actions.json/route.ts             Blink URL mapping
+components/
+  ReceiptFlow.tsx   Providers.tsx   ui.tsx
 lib/
-  coingecko.ts   helius.ts   report.ts   tx.ts   sign.ts   period.ts   shared.ts
+  coingecko.ts   helius.ts   report.ts   tx.ts   sign.ts   period.ts   shared.ts   cache.ts
 ```
 
 ## What was built during the hackathon
