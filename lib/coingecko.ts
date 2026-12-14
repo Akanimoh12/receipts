@@ -1,13 +1,16 @@
 // Every CoinGecko call lives here. Runs on the server only, so the key never reaches the browser.
 
-const BASE = process.env.COINGECKO_API_BASE || 'https://pro-api.coingecko.com/api/v3';
+// Free Demo key: https://api.coingecko.com/api/v3 (the default).
+// Paid or hackathon Analyst key: set COINGECKO_API_BASE=https://pro-api.coingecko.com/api/v3
+const BASE = process.env.COINGECKO_API_BASE || 'https://api.coingecko.com/api/v3';
+const HEADER = BASE.includes('pro-api') ? 'x-cg-pro-api-key' : 'x-cg-demo-api-key';
 const DAY = 86_400;
 
 async function cg<T>(path: string, revalidate: number): Promise<T> {
   const key = process.env.COINGECKO_API_KEY;
   if (!key) throw new Error('COINGECKO_API_KEY is not set');
   const res = await fetch(`${BASE}${path}`, {
-    headers: { accept: 'application/json', 'x-cg-pro-api-key': key },
+    headers: { accept: 'application/json', [HEADER]: key },
     next: { revalidate },
   });
   if (!res.ok) throw new Error(`CoinGecko ${res.status} on ${path.split('?')[0]}`);

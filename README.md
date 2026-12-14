@@ -22,7 +22,7 @@ Built for the CoinGecko Analytics track of the Solana hackathon (Superteam Earn)
 ## Run it locally
 
 You need Node 18.18+ and three keys:
-- a CoinGecko API key (the hackathon Analyst key works)
+- a CoinGecko API key: the free Demo key works, and so does the hackathon Analyst key
 - a [Helius](https://helius.dev) API key (the free tier is fine)
 - any random secret
 
@@ -35,8 +35,8 @@ npm run dev                   # http://localhost:3000
 
 | Variable | What it is |
 |---|---|
-| `COINGECKO_API_KEY` | CoinGecko Pro or Analyst key. Server-only. |
-| `COINGECKO_API_BASE` | `https://pro-api.coingecko.com/api/v3` |
+| `COINGECKO_API_KEY` | CoinGecko Demo (free), Analyst or Pro key. Server-only. |
+| `COINGECKO_API_BASE` | `https://api.coingecko.com/api/v3` for a Demo key, `https://pro-api.coingecko.com/api/v3` for a paid or Analyst key. The right header is picked automatically. |
 | `HELIUS_API_KEY` | Used to read parsed swap history. Server-only. |
 | `RECEIPTS_SECRET` | Random string that signs "verified owner" tokens and share images (`openssl rand -hex 32`). |
 | `NEXT_PUBLIC_SOLANA_RPC` | RPC for the browser wallet and Blink transactions. |
